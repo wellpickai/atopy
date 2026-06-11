@@ -415,6 +415,11 @@
       setTimeout(()=>toast.classList.remove('on'), 2500);
     }
 
+    // URL 파라미터(UTM) 추출 — 광고 배포처 추적용
+    function getParam(key){
+      return new URLSearchParams(window.location.search).get(key) || '';
+    }
+
     form.addEventListener('submit', async function(e){
       e.preventDefault();
       const name = document.getElementById('name').value.trim();
@@ -429,30 +434,22 @@
       submitBtn.textContent = '전송 중...';
 
       const data = {
+        formType: 'atopy_reserve',
         name: name,
         phone: phoneVal,
-        agree: '동의',
-        page: '아토피 치료 빠른 예약'
+        agree: 'Y',
+        page: '아토피 치료 빠른 예약',
+        referrer: document.referrer || 'direct',
+        userAgent: navigator.userAgent || '',
+        utm_source: getParam('utm_source'),
+        utm_medium: getParam('utm_medium'),
+        utm_campaign: getParam('utm_campaign'),
+        utm_content: getParam('utm_content'),
+        utm_term: getParam('utm_term')
       };
 
       try {
         await fetch(GAS_URL, {
           method: 'POST',
           mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(data)
-        });
-        // no-cors 응답은 읽을 수 없으므로 전송 성공으로 처리
-        form.style.display = 'none';
-        document.getElementById('doneScreen').classList.add('on');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } catch(err) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = '예약 신청하기';
-        showToast('전송에 실패했습니다. 잠시 후 다시 시도해 주세요');
-      }
-    });
-  </script>
-</body>
-</html>
-                                          
+          headers: { 'Content-Type': 'text/plain;charset
